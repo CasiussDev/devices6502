@@ -2,23 +2,23 @@ use super::ram::Ram;
 use super::device::Device;
 
 #[derive(Default)]
-struct Rom<const ADDR_BIT_COUNT: u8, const SIZE: usize> {
-    internal: Ram<ADDR_BIT_COUNT, SIZE>,
+struct Rom<const SIZE: usize> {
+    internal: Ram<SIZE>,
 }
 
-impl<const ADDR_BIT_COUNT: u8, const SIZE: usize> Rom<ADDR_BIT_COUNT, SIZE> {
+impl<const SIZE: usize> Rom<SIZE> {
     pub fn new() -> Self {
         Self::default()
     }
 
     pub fn new_with_data(data: &[u8]) -> Self {
         Self {
-            internal: Ram::<ADDR_BIT_COUNT, SIZE>::new_with_data(data)
+            internal: Ram::<SIZE>::new_with_data(data)
         }
     }
 }
 
-impl<const ADDR_BIT_COUNT: u8, const SIZE: usize> Device for Rom<ADDR_BIT_COUNT, SIZE> {
+impl<const SIZE: usize> Device for Rom<SIZE> {
     fn read(&self, addr: u16) -> u8 {
         self.internal.read(addr)
     }
@@ -38,7 +38,7 @@ mod tests {
 
     #[test]
     fn createrom_write_writesignored() {
-        let mut rom = Rom::<4, 16>::new();
+        let mut rom = Rom::<16>::new();
 
         for i in 0u16..16 {
             rom.write(i as u8, i);
