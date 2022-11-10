@@ -1,3 +1,4 @@
+use super::device;
 use super::device::Device;
 
 pub struct Ram<const SIZE: usize> {
@@ -27,10 +28,25 @@ impl<const SIZE: usize> Ram<SIZE> {
     const fn get_addr_bits_count() -> u8 {
         SIZE.ilog2() as u8
     }
+
+    const fn get_size() -> usize {
+        SIZE
+    }
 }
 
 impl<const SIZE: usize> Default for Ram<SIZE> {
     fn default() -> Self {
+        // Shame we cannot have this as compile-time...
+        assert!(Self::get_size() > 0, "Ram size must be at least 1 byte");
+        assert!(
+            Self::get_size() <= device::SIZE_64K,
+            "Ram size must be addressable with at most 16 bit"
+        );
+        assert_eq!(
+            2usize.pow(Self::get_addr_bits_count() as u32),
+            Self::get_size(),
+            "Ram size must be a power of 2"
+        );
         Self { data: [0; SIZE] }
     }
 }
@@ -57,7 +73,7 @@ mod tests {
 
     #[test]
     fn createnewram_allzeros() {
-        let ram = Ram::<{ u16::MAX as usize }>::new();
+        let ram = Ram::<{ device::SIZE_64K }>::new();
 
         for x in ram.data {
             assert_eq!(x, 0);
@@ -66,7 +82,7 @@ mod tests {
 
     #[test]
     fn createnewram_fillwithdata_datacorrect() {
-        let mut ram = Ram::<{ u16::MAX as usize }>::new();
+        let mut ram = Ram::<{ device::SIZE_64K }>::new();
 
         for i in 0..u16::MAX {
             ram.write(i as u8, i);
@@ -76,14 +92,13 @@ mod tests {
             assert_eq!(ram.read(i), i as u8, "\nerroneous data at {}", i);
         }
 
-
         let mut ram = Ram::<32>::new();
 
         for i in 0..u16::MAX {
             ram.write(i as u8, i);
         }
 
-        for i in (u16::MAX-32)..u16::MAX {
+        for i in (u16::MAX - 32)..u16::MAX {
             assert_eq!(ram.read(i), i as u8, "\nerroneous data at {}", i);
         }
     }
@@ -103,5 +118,23 @@ mod tests {
             let index = Ram::<32>::get_data_index(i);
             assert_eq!(ram.data[index], 0);
         }
+    }
+
+    #[test]
+    #[should_panic(expected = "Ram size must be at least 1 byte")]
+    fn createemptyram_panics() {
+        let _ = Ram::<0>::new();
+    }
+
+    #[test]
+    #[should_panic(expected = "Ram size must be addressable with at most 16 bit")]
+    fn createtoobigram_panics() {
+        let _ = Ram::<{ 2usize.pow(16) + 1 }>::new();
+    }
+
+    #[test]
+    #[should_panic(expected = "Ram size must be a power of 2")]
+    fn createnotpowe2ram_panics() {
+        let _ = Ram::<{ device::SIZE_64K - 1 }>::new();
     }
 }

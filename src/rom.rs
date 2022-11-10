@@ -1,5 +1,5 @@
-use super::ram::Ram;
 use super::device::Device;
+use super::ram::Ram;
 
 #[derive(Default)]
 struct Rom<const SIZE: usize> {
@@ -13,7 +13,7 @@ impl<const SIZE: usize> Rom<SIZE> {
 
     pub fn new_with_data(data: &[u8]) -> Self {
         Self {
-            internal: Ram::<SIZE>::new_with_data(data)
+            internal: Ram::<SIZE>::new_with_data(data),
         }
     }
 }
@@ -23,9 +23,7 @@ impl<const SIZE: usize> Device for Rom<SIZE> {
         self.internal.read(addr)
     }
 
-    fn write(&mut self, _data: u8, _addr: u16) {
-
-    }
+    fn write(&mut self, _data: u8, _addr: u16) {}
 
     fn get_addr_bits_count(&self) -> u8 {
         self.internal.get_addr_bits_count()

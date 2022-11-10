@@ -9,3 +9,5 @@ pub trait Device {
         2u8.pow(addr_bits_count as u32) as u16
     }
 }
+
+pub const SIZE_64K: usize = (u16::MAX as usize) + 1;
