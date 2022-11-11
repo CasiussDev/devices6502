@@ -21,16 +21,16 @@ impl<const SIZE: usize> Ram<SIZE> {
 
     pub fn new_with_data(data: &[u8]) -> Self {
         let mut new_ram = Self::default();
-        new_ram.data.clone_from_slice(data);
+        new_ram.init_data(data);
         new_ram
     }
 
-    const fn get_addr_bits_count() -> u8 {
+    pub const fn get_bits_count() -> u8 {
         SIZE.ilog2() as u8
     }
 
-    const fn get_size() -> usize {
-        SIZE
+    pub const fn get_size() -> u32 {
+        SIZE as u32
     }
 }
 
@@ -39,12 +39,12 @@ impl<const SIZE: usize> Default for Ram<SIZE> {
         // Shame we cannot have this as compile-time...
         assert!(Self::get_size() > 0, "Ram size must be at least 1 byte");
         assert!(
-            Self::get_size() <= device::SIZE_64K,
+            (Self::get_size() as usize) <= device::SIZE_64K,
             "Ram size must be addressable with at most 16 bit"
         );
         assert_eq!(
             2usize.pow(Self::get_addr_bits_count() as u32),
-            Self::get_size(),
+            Self::get_size() as usize,
             "Ram size must be a power of 2"
         );
         Self { data: [0; SIZE] }
@@ -52,6 +52,10 @@ impl<const SIZE: usize> Default for Ram<SIZE> {
 }
 
 impl<const SIZE: usize> Device for Ram<SIZE> {
+    fn init_data(&mut self, data: &[u8]) {
+        self.data.copy_from_slice(data);
+    }
+
     fn read(&self, addr: u16) -> u8 {
         let index = Self::get_data_index(addr);
         self.data[index]
@@ -62,8 +66,12 @@ impl<const SIZE: usize> Device for Ram<SIZE> {
         self.data[index] = data;
     }
 
-    fn get_addr_bits_count(&self) -> u8 {
-        Ram::<SIZE>::get_addr_bits_count()
+    fn get_addr_bits_count() -> u8 {
+        Ram::<SIZE>::get_bits_count()
+    }
+
+    fn get_addr_space_size() -> u32 {
+        Ram::<SIZE>::get_size() as u32
     }
 }
 
@@ -77,6 +85,29 @@ mod tests {
 
         for x in ram.data {
             assert_eq!(x, 0);
+        }
+    }
+
+    #[test]
+    fn createnewram_initdata_datacorrect() {
+        let mut ram = Ram::<{ device::SIZE_64K }>::new();
+
+        let data: Vec<_> = (0usize..device::SIZE_64K as usize)
+            .map(|x| x as u8)
+            .collect();
+
+        ram.init_data(&data[..]);
+
+        for i in 0..u16::MAX {
+            assert_eq!(ram.read(i), i as u8, "\nerroneous data at {}", i);
+        }
+
+        let mut ram = Ram::<32>::new();
+
+        ram.init_data(&data[..32]);
+
+        for i in 0..32 {
+            assert_eq!(ram.read(i), i as u8, "\nerroneous data at {}", i);
         }
     }
 

@@ -2,7 +2,7 @@ use super::device::Device;
 use super::ram::Ram;
 
 #[derive(Default)]
-struct Rom<const SIZE: usize> {
+pub struct Rom<const SIZE: usize> {
     internal: Ram<SIZE>,
 }
 
@@ -19,14 +19,22 @@ impl<const SIZE: usize> Rom<SIZE> {
 }
 
 impl<const SIZE: usize> Device for Rom<SIZE> {
+    fn init_data(&mut self, data: &[u8]) {
+        self.internal.init_data(data);
+    }
+
     fn read(&self, addr: u16) -> u8 {
         self.internal.read(addr)
     }
 
     fn write(&mut self, _data: u8, _addr: u16) {}
 
-    fn get_addr_bits_count(&self) -> u8 {
-        self.internal.get_addr_bits_count()
+    fn get_addr_bits_count() -> u8 {
+        Ram::<SIZE>::get_bits_count()
+    }
+
+    fn get_addr_space_size() -> u32 {
+        Ram::<SIZE>::get_size()
     }
 }
 
