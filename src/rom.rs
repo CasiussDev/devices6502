@@ -36,6 +36,14 @@ impl<const SIZE: usize> Device for Rom<SIZE> {
     fn get_addr_space_size() -> u32 {
         Ram::<SIZE>::get_size()
     }
+
+    fn get_addr_bits_count_dyn(&self) -> u8 {
+        Ram::<SIZE>::get_bits_count()
+    }
+
+    fn get_addr_space_size_dyn(&self) -> u32 {
+        Ram::<SIZE>::get_size()
+    }
 }
 
 #[cfg(test)]
