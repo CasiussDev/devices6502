@@ -56,20 +56,20 @@ where
         self.device.write(data, addr);
     }
 
-    fn get_addr_bits_count() -> u8 {
-        T::get_addr_bits_count() + (N.ilog2() as u8)
-    }
-
     fn get_addr_space_size() -> u32 {
         T::get_addr_space_size() * N
     }
 
-    fn get_addr_bits_count_dyn(&self) -> u8 {
+    fn get_addr_bits_count() -> u8 {
         T::get_addr_bits_count() + (N.ilog2() as u8)
     }
 
     fn get_addr_space_size_dyn(&self) -> u32 {
         T::get_addr_space_size() * N
+    }
+
+    fn get_addr_bits_count_dyn(&self) -> u8 {
+        T::get_addr_bits_count() + (N.ilog2() as u8)
     }
 }
 

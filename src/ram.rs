@@ -66,10 +66,6 @@ impl<const SIZE: usize> Device for Ram<SIZE> {
         self.data[index] = data;
     }
 
-    fn get_addr_bits_count() -> u8 {
-        Ram::<SIZE>::get_bits_count()
-    }
-
     fn get_addr_space_size() -> u32 {
         Ram::<SIZE>::get_size() as u32
     }
@@ -80,6 +76,10 @@ impl<const SIZE: usize> Device for Ram<SIZE> {
 
     fn get_addr_space_size_dyn(&self) -> u32 {
         Ram::<SIZE>::get_size() as u32
+    }
+
+    fn get_addr_bits_count() -> u8 {
+        Ram::<SIZE>::get_bits_count()
     }
 }
 
