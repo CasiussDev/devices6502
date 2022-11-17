@@ -27,8 +27,14 @@ where
 
 impl<T, const N: u32> Device for Mirror<T, N>
 where
-    T: Device,
+    T: Device + Default,
 {
+    fn new_with_data(data: &[u8]) -> Self {
+        let mut new_mirror = Self::new();
+        new_mirror.init_data(data);
+        new_mirror
+    }
+
     fn init_data(&mut self, data: &[u8]) {
         assert_eq!(
             data.len(),
@@ -79,12 +85,6 @@ where
 {
     pub fn new() -> Self {
         Self::default()
-    }
-
-    pub fn new_with_data(data: &[u8]) -> Self {
-        let mut new_mirror = Self::new();
-        new_mirror.init_data(data);
-        new_mirror
     }
 }
 

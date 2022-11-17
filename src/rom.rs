@@ -10,15 +10,15 @@ impl<const SIZE: usize> Rom<SIZE> {
     pub fn new() -> Self {
         Self::default()
     }
+}
 
-    pub fn new_with_data(data: &[u8]) -> Self {
+impl<const SIZE: usize> Device for Rom<SIZE> {
+    fn new_with_data(data: &[u8]) -> Self {
         Self {
             internal: Ram::<SIZE>::new_with_data(data),
         }
     }
-}
 
-impl<const SIZE: usize> Device for Rom<SIZE> {
     fn init_data(&mut self, data: &[u8]) {
         self.internal.init_data(data);
     }

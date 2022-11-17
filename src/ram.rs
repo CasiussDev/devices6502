@@ -19,12 +19,6 @@ impl<const SIZE: usize> Ram<SIZE> {
         Self::default()
     }
 
-    pub fn new_with_data(data: &[u8]) -> Self {
-        let mut new_ram = Self::default();
-        new_ram.init_data(data);
-        new_ram
-    }
-
     pub const fn get_bits_count() -> u8 {
         SIZE.ilog2() as u8
     }
@@ -52,6 +46,12 @@ impl<const SIZE: usize> Default for Ram<SIZE> {
 }
 
 impl<const SIZE: usize> Device for Ram<SIZE> {
+    fn new_with_data(data: &[u8]) -> Self {
+        let mut new_ram = Self::default();
+        new_ram.init_data(data);
+        new_ram
+    }
+
     fn init_data(&mut self, data: &[u8]) {
         self.data.copy_from_slice(data);
     }

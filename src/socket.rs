@@ -6,6 +6,10 @@ pub struct Socket<const ADDR_BITS: u8> {
 }
 
 impl<const ADDR_BITS: u8> Device for Socket<ADDR_BITS> {
+    fn new_with_data(_: &[u8]) -> Self {
+        panic!("attempting to init an empty socket with data")
+    }
+
     fn init_data(&mut self, data: &[u8]) {
         self.connected_device
             .as_mut()

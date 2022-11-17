@@ -1,4 +1,7 @@
 pub trait Device {
+    fn new_with_data(data: &[u8]) -> Self
+    where
+        Self: Sized;
     fn init_data(&mut self, data: &[u8]);
 
     fn read(&self, addr: u16) -> u8;
