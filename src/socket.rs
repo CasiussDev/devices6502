@@ -17,6 +17,13 @@ impl<const ADDR_BITS: u8> Device for Socket<ADDR_BITS> {
             .init_data(data);
     }
 
+    fn cache_current_read_data(&self, destination: &mut [u8]) {
+        self.connected_device
+            .as_ref()
+            .expect("calling cache_current_read_data with an empty socket")
+            .cache_current_read_data(destination);
+    }
+
     fn read(&self, addr: u16) -> u8 {
         self.connected_device
             .as_ref()

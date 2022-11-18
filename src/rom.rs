@@ -23,6 +23,10 @@ impl<const SIZE: usize> Device for Rom<SIZE> {
         self.internal.init_data(data);
     }
 
+    fn cache_current_read_data(&self, destination: &mut [u8]) {
+        self.internal.cache_current_read_data(destination);
+    }
+
     fn read(&self, addr: u16) -> u8 {
         self.internal.read(addr)
     }

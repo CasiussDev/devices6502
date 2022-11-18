@@ -54,6 +54,16 @@ where
         self.device.init_data(first_instance_of_data);
     }
 
+    fn cache_current_read_data(&self, destination: &mut [u8]) {
+        let inner_size = self.device.get_addr_space_size_dyn() as usize;
+        for i in 0..(N as usize) {
+            let start = i * inner_size;
+            let end = (i + 1) * inner_size;
+            self.device
+                .cache_current_read_data(&mut destination[start..end]);
+        }
+    }
+
     fn read(&self, addr: u16) -> u8 {
         self.device.read(addr)
     }
@@ -96,7 +106,7 @@ mod test {
     #[test]
     fn createmirror_writedifferentinstances_allinstancescorrect() {
         const N: u16 = 4;
-        const SIZE: usize = N as usize;
+        const SIZE: usize = 4;
         let mut mirror = Mirror::<Ram<SIZE>, { N as u32 }>::new();
 
         for i in 0..N {
@@ -128,5 +138,30 @@ mod test {
     #[should_panic(expected = "Mirror should have at least N=2")]
     fn createmirror_1n_panics() {
         let _ = Mirror::<Ram<16>, 1>::new();
+    }
+
+    #[test]
+    fn createmirror_cachereaddata_cachecorrect() {
+        const N: u16 = 4;
+        const SIZE: usize = 4;
+        let mut mirror = Mirror::<Ram<SIZE>, { N as u32 }>::new();
+
+        let mut data = vec![1u8, 2, 3, 4];
+
+        for (i, data) in data.iter().enumerate() {
+            mirror.write(*data, i as u16);
+        }
+
+        let data_clone = data.clone();
+        data.extend_from_slice(&data_clone);
+        data.extend_from_slice(&data_clone);
+        data.extend_from_slice(&data_clone);
+
+        let mut cache = Vec::with_capacity(16);
+        cache.resize(16, 0xFE);
+
+        mirror.cache_current_read_data(&mut cache);
+
+        assert_eq!(cache, data);
     }
 }

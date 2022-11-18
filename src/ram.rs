@@ -56,6 +56,10 @@ impl<const SIZE: usize> Device for Ram<SIZE> {
         self.data.copy_from_slice(data);
     }
 
+    fn cache_current_read_data(&self, destination: &mut [u8]) {
+        destination.copy_from_slice(&self.data);
+    }
+
     fn read(&self, addr: u16) -> u8 {
         let index = Self::get_data_index(addr);
         self.data[index]

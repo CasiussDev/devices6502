@@ -32,6 +32,10 @@ where
         self.read.init_data(data);
     }
 
+    fn cache_current_read_data(&self, destination: &mut [u8]) {
+        self.read.cache_current_read_data(destination);
+    }
+
     fn read(&self, addr: u16) -> u8 {
         self.read.read(addr)
     }
