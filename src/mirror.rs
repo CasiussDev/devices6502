@@ -87,6 +87,10 @@ where
     fn get_addr_bits_count_dyn(&self) -> u8 {
         T::get_addr_bits_count() + (N.ilog2() as u8)
     }
+
+    fn is_connected(&self) -> bool {
+        self.device.is_connected()
+    }
 }
 
 impl<T, const N: u32> Mirror<T, N>
