@@ -1,4 +1,5 @@
 use super::device::Device;
+use super::size_const::*;
 
 #[derive(Default)]
 pub struct Socket<const ADDR_BITS: u8> {
@@ -90,7 +91,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "Trying to connect a memory mapped device to an incompatible socket")]
     fn connectdevicetoincompatiblesocket_panics() {
-        let ram = Box::new(Ram::<{ device::SIZE_64K }>::new());
+        let ram = Box::new(Ram::<{ SIZE_64K }>::new());
         let mut socket = Socket::<4>::new();
         socket.connect_device(ram);
     }
@@ -101,14 +102,14 @@ mod tests {
         let mut socket = Socket::<4>::new();
         socket.connect_device(ram);
 
-        let ram = Box::new(Ram::<{ device::SIZE_64K }>::new());
+        let ram = Box::new(Ram::<{ SIZE_64K }>::new());
         let mut socket = Socket::<16>::new();
         socket.connect_device(ram);
     }
 
     #[test]
     fn connectram_fillwithdata_datacorrect() {
-        let ram = Box::new(Ram::<{ device::SIZE_64K }>::new());
+        let ram = Box::new(Ram::<{ SIZE_64K }>::new());
         let mut socket = Socket::<16>::new();
         socket.connect_device(ram);
 

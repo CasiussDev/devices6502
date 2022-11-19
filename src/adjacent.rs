@@ -1,4 +1,4 @@
-use crate::device::SIZE_64K;
+use crate::size_const::*;
 use crate::Device;
 
 pub struct Adjacent<T1, T2> {

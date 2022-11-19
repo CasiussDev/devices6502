@@ -39,4 +39,12 @@ pub trait Device {
     }
 }
 
-pub const SIZE_64K: usize = (u16::MAX as usize) + 1;
+pub mod size_const {
+    pub const SIZE_64K: usize = 64 * 1024;
+    pub const SIZE_32K: usize = 32 * 1024;
+    pub const SIZE_16K: usize = 16 * 1024;
+    pub const SIZE_8K: usize = 8 * 1024;
+    pub const SIZE_4K: usize = 4 * 1024;
+    pub const SIZE_2K: usize = 2 * 1024;
+    pub const SIZE_1K: usize = 1 * 1024;
+}

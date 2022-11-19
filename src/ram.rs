@@ -1,5 +1,6 @@
 use super::device;
 use super::device::Device;
+use super::size_const::*;
 
 pub struct Ram<const SIZE: usize> {
     data: [u8; SIZE],
@@ -33,7 +34,7 @@ impl<const SIZE: usize> Default for Ram<SIZE> {
         // Shame we cannot have this as compile-time...
         assert!(Self::get_size() > 0, "Ram size must be at least 1 byte");
         assert!(
-            (Self::get_size() as usize) <= device::SIZE_64K,
+            (Self::get_size() as usize) <= SIZE_64K,
             "Ram size must be addressable with at most 16 bit"
         );
         assert_eq!(
@@ -93,7 +94,7 @@ mod tests {
 
     #[test]
     fn createnewram_allzeros() {
-        let ram = Ram::<{ device::SIZE_64K }>::new();
+        let ram = Ram::<{ SIZE_64K }>::new();
 
         for x in ram.data {
             assert_eq!(x, 0);
@@ -102,11 +103,9 @@ mod tests {
 
     #[test]
     fn createnewram_initdata_datacorrect() {
-        let mut ram = Ram::<{ device::SIZE_64K }>::new();
+        let mut ram = Ram::<{ SIZE_64K }>::new();
 
-        let data: Vec<_> = (0usize..device::SIZE_64K as usize)
-            .map(|x| x as u8)
-            .collect();
+        let data: Vec<_> = (0usize..SIZE_64K as usize).map(|x| x as u8).collect();
 
         ram.init_data(&data[..]);
 
@@ -125,7 +124,7 @@ mod tests {
 
     #[test]
     fn createnewram_fillwithdata_datacorrect() {
-        let mut ram = Ram::<{ device::SIZE_64K }>::new();
+        let mut ram = Ram::<{ SIZE_64K }>::new();
 
         for i in 0..u16::MAX {
             ram.write(i as u8, i);
@@ -178,6 +177,6 @@ mod tests {
     #[test]
     #[should_panic(expected = "Ram size must be a power of 2")]
     fn createnotpowe2ram_panics() {
-        let _ = Ram::<{ device::SIZE_64K - 1 }>::new();
+        let _ = Ram::<{ SIZE_64K - 1 }>::new();
     }
 }

@@ -13,3 +13,6 @@ pub use ram::Ram;
 pub use read_write::ReadWrite;
 pub use rom::Rom;
 pub use socket::Socket;
+
+pub use device::size_const;
+pub use device::size_const::*;
