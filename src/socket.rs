@@ -1,5 +1,4 @@
 use super::device::Device;
-use super::size_const::*;
 
 #[derive(Default)]
 pub struct Socket<const ADDR_BITS: u8> {
@@ -85,7 +84,7 @@ impl<const ADDR_BITS: u8> Socket<ADDR_BITS> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::device;
+    use crate::size_const::*;
     use crate::Ram;
 
     #[test]

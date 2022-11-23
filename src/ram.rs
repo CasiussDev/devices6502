@@ -1,4 +1,3 @@
-use super::device;
 use super::device::Device;
 use super::size_const::*;
 
