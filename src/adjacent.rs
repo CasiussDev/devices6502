@@ -65,8 +65,7 @@ where
         if (addr as u32) < T1::addr_space_size() {
             self.first.write(data, addr)
         } else {
-            self.second
-                .write(data, addr - T1::addr_space_size() as u16)
+            self.second.write(data, addr - T1::addr_space_size() as u16)
         }
     }
 
