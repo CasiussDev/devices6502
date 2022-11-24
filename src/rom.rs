@@ -13,9 +13,9 @@ impl<const SIZE: usize> Rom<SIZE> {
 }
 
 impl<const SIZE: usize> Device for Rom<SIZE> {
-    fn new_with_data(data: &[u8]) -> Self {
+    fn with_data(data: &[u8]) -> Self {
         Self {
-            internal: Ram::<SIZE>::new_with_data(data),
+            internal: Ram::<SIZE>::with_data(data),
         }
     }
 
@@ -33,20 +33,20 @@ impl<const SIZE: usize> Device for Rom<SIZE> {
 
     fn write(&mut self, _data: u8, _addr: u16) {}
 
-    fn get_addr_space_size() -> u32 {
-        Ram::<SIZE>::get_size()
+    fn addr_space_size() -> u32 {
+        Ram::<SIZE>::size()
     }
 
-    fn get_addr_bits_count() -> u8 {
-        Ram::<SIZE>::get_bits_count()
+    fn addr_bits_count() -> u8 {
+        Ram::<SIZE>::bits_count()
     }
 
-    fn get_addr_space_size_dyn(&self) -> u32 {
-        Ram::<SIZE>::get_size()
+    fn addr_space_size_dyn(&self) -> u32 {
+        Ram::<SIZE>::size()
     }
 
-    fn get_addr_bits_count_dyn(&self) -> u8 {
-        Ram::<SIZE>::get_bits_count()
+    fn addr_bits_count_dyn(&self) -> u8 {
+        Ram::<SIZE>::bits_count()
     }
 }
 

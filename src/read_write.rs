@@ -21,10 +21,10 @@ where
     TR: Device + Default,
     TW: Device + Default,
 {
-    fn new_with_data(data: &[u8]) -> Self {
+    fn with_data(data: &[u8]) -> Self {
         Self {
-            read: TR::new_with_data(data),
-            write: TW::new_with_data(data),
+            read: TR::with_data(data),
+            write: TW::with_data(data),
         }
     }
 
@@ -44,25 +44,25 @@ where
         self.write.write(data, addr);
     }
 
-    fn get_addr_space_size() -> u32
+    fn addr_space_size() -> u32
     where
         Self: Sized,
     {
-        TR::get_addr_space_size()
+        TR::addr_space_size()
     }
 
-    fn get_addr_bits_count() -> u8
+    fn addr_bits_count() -> u8
     where
         Self: Sized,
     {
-        TR::get_addr_bits_count()
+        TR::addr_bits_count()
     }
 
-    fn get_addr_space_size_dyn(&self) -> u32 {
-        self.read.get_addr_space_size_dyn()
+    fn addr_space_size_dyn(&self) -> u32 {
+        self.read.addr_space_size_dyn()
     }
 
-    fn get_addr_bits_count_dyn(&self) -> u8 {
-        self.read.get_addr_bits_count_dyn()
+    fn addr_bits_count_dyn(&self) -> u8 {
+        self.read.addr_bits_count_dyn()
     }
 }

@@ -11,7 +11,7 @@ where
     fn default() -> Self {
         assert!(N >= 2, "Mirror should have at least N=2");
         assert!(
-            Self::get_addr_bits_count() <= 16,
+            Self::addr_bits_count() <= 16,
             "Mirror should be addressable with 16 bit at most"
         );
         assert_eq!(
@@ -29,7 +29,7 @@ impl<T, const N: u32> Device for Mirror<T, N>
 where
     T: Device + Default,
 {
-    fn new_with_data(data: &[u8]) -> Self {
+    fn with_data(data: &[u8]) -> Self {
         let mut new_mirror = Self::new();
         new_mirror.init_data(data);
         new_mirror
@@ -38,13 +38,13 @@ where
     fn init_data(&mut self, data: &[u8]) {
         assert_eq!(
             data.len(),
-            (T::get_addr_space_size() * N) as usize,
+            (T::addr_space_size() * N) as usize,
             "incorrect sized data for mirror device"
         );
-        let first_instance_of_data = &data[0..(T::get_addr_space_size() as usize)];
+        let first_instance_of_data = &data[0..(T::addr_space_size() as usize)];
         for i in 1..N {
-            let range_start = (i * T::get_addr_space_size()) as usize;
-            let range_end = T::get_addr_space_size() as usize + range_start;
+            let range_start = (i * T::addr_space_size()) as usize;
+            let range_end = T::addr_space_size() as usize + range_start;
             assert_eq!(
                 first_instance_of_data,
                 &data[range_start..range_end],
@@ -55,7 +55,7 @@ where
     }
 
     fn cache_current_read_data(&self, destination: &mut [u8]) {
-        let inner_size = self.device.get_addr_space_size_dyn() as usize;
+        let inner_size = self.device.addr_space_size_dyn() as usize;
         for i in 0..(N as usize) {
             let start = i * inner_size;
             let end = (i + 1) * inner_size;
@@ -72,20 +72,20 @@ where
         self.device.write(data, addr);
     }
 
-    fn get_addr_space_size() -> u32 {
-        T::get_addr_space_size() * N
+    fn addr_space_size() -> u32 {
+        T::addr_space_size() * N
     }
 
-    fn get_addr_bits_count() -> u8 {
-        T::get_addr_bits_count() + (N.ilog2() as u8)
+    fn addr_bits_count() -> u8 {
+        T::addr_bits_count() + (N.ilog2() as u8)
     }
 
-    fn get_addr_space_size_dyn(&self) -> u32 {
-        T::get_addr_space_size() * N
+    fn addr_space_size_dyn(&self) -> u32 {
+        T::addr_space_size() * N
     }
 
-    fn get_addr_bits_count_dyn(&self) -> u8 {
-        T::get_addr_bits_count() + (N.ilog2() as u8)
+    fn addr_bits_count_dyn(&self) -> u8 {
+        T::addr_bits_count() + (N.ilog2() as u8)
     }
 
     fn is_connected(&self) -> bool {

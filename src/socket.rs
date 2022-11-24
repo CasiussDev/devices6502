@@ -6,7 +6,7 @@ pub struct Socket<const ADDR_BITS: u8> {
 }
 
 impl<const ADDR_BITS: u8> Device for Socket<ADDR_BITS> {
-    fn new_with_data(_: &[u8]) -> Self {
+    fn with_data(_: &[u8]) -> Self {
         panic!("attempting to init an empty socket with data")
     }
 
@@ -37,19 +37,19 @@ impl<const ADDR_BITS: u8> Device for Socket<ADDR_BITS> {
         }
     }
 
-    fn get_addr_space_size() -> u32 {
+    fn addr_space_size() -> u32 {
         2u32.pow(ADDR_BITS as u32)
     }
 
-    fn get_addr_bits_count() -> u8 {
+    fn addr_bits_count() -> u8 {
         ADDR_BITS
     }
 
-    fn get_addr_space_size_dyn(&self) -> u32 {
+    fn addr_space_size_dyn(&self) -> u32 {
         2u32.pow(ADDR_BITS as u32)
     }
 
-    fn get_addr_bits_count_dyn(&self) -> u8 {
+    fn addr_bits_count_dyn(&self) -> u8 {
         ADDR_BITS
     }
 
@@ -64,7 +64,7 @@ impl<const ADDR_BITS: u8> Socket<ADDR_BITS> {
     }
 
     pub fn is_device_compatible(&self, device: &dyn Device) -> bool {
-        device.get_addr_bits_count_dyn() == ADDR_BITS
+        device.addr_bits_count_dyn() == ADDR_BITS
     }
 
     pub fn disconnect_device(&mut self) -> Option<Box<dyn Device>> {

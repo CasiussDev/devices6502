@@ -6,9 +6,9 @@ pub struct Ram<const SIZE: usize> {
 }
 
 impl<const SIZE: usize> Ram<SIZE> {
-    fn get_data_index(addr: u16) -> usize {
-        if Self::get_addr_bits_count() < 16 {
-            let mask = !(0xFFFFu16 << Self::get_addr_bits_count());
+    fn data_index(addr: u16) -> usize {
+        if Self::addr_bits_count() < 16 {
+            let mask = !(0xFFFFu16 << Self::addr_bits_count());
             (addr & mask) as usize
         } else {
             addr as usize
@@ -19,11 +19,11 @@ impl<const SIZE: usize> Ram<SIZE> {
         Self::default()
     }
 
-    pub const fn get_bits_count() -> u8 {
+    pub const fn bits_count() -> u8 {
         SIZE.ilog2() as u8
     }
 
-    pub const fn get_size() -> u32 {
+    pub const fn size() -> u32 {
         SIZE as u32
     }
 }
@@ -31,14 +31,14 @@ impl<const SIZE: usize> Ram<SIZE> {
 impl<const SIZE: usize> Default for Ram<SIZE> {
     fn default() -> Self {
         // Shame we cannot have this as compile-time...
-        assert!(Self::get_size() > 0, "Ram size must be at least 1 byte");
+        assert!(Self::size() > 0, "Ram size must be at least 1 byte");
         assert!(
-            (Self::get_size() as usize) <= SIZE_64K,
+            (Self::size() as usize) <= SIZE_64K,
             "Ram size must be addressable with at most 16 bit"
         );
         assert_eq!(
-            2usize.pow(Self::get_addr_bits_count() as u32),
-            Self::get_size() as usize,
+            2usize.pow(Self::addr_bits_count() as u32),
+            Self::size() as usize,
             "Ram size must be a power of 2"
         );
         Self { data: [0; SIZE] }
@@ -46,7 +46,7 @@ impl<const SIZE: usize> Default for Ram<SIZE> {
 }
 
 impl<const SIZE: usize> Device for Ram<SIZE> {
-    fn new_with_data(data: &[u8]) -> Self {
+    fn with_data(data: &[u8]) -> Self {
         let mut new_ram = Self::default();
         new_ram.init_data(data);
         new_ram
@@ -61,29 +61,29 @@ impl<const SIZE: usize> Device for Ram<SIZE> {
     }
 
     fn read(&self, addr: u16) -> u8 {
-        let index = Self::get_data_index(addr);
+        let index = Self::data_index(addr);
         self.data[index]
     }
 
     fn write(&mut self, data: u8, addr: u16) {
-        let index = Self::get_data_index(addr);
+        let index = Self::data_index(addr);
         self.data[index] = data;
     }
 
-    fn get_addr_space_size() -> u32 {
-        Ram::<SIZE>::get_size() as u32
+    fn addr_space_size() -> u32 {
+        Ram::<SIZE>::size() as u32
     }
 
-    fn get_addr_bits_count_dyn(&self) -> u8 {
-        Ram::<SIZE>::get_bits_count()
+    fn addr_bits_count_dyn(&self) -> u8 {
+        Ram::<SIZE>::bits_count()
     }
 
-    fn get_addr_space_size_dyn(&self) -> u32 {
-        Ram::<SIZE>::get_size() as u32
+    fn addr_space_size_dyn(&self) -> u32 {
+        Ram::<SIZE>::size() as u32
     }
 
-    fn get_addr_bits_count() -> u8 {
-        Ram::<SIZE>::get_bits_count()
+    fn addr_bits_count() -> u8 {
+        Ram::<SIZE>::bits_count()
     }
 }
 
@@ -149,14 +149,14 @@ mod tests {
         let ram = Ram::<16>::new();
 
         for i in 0..u16::MAX {
-            let index = Ram::<16>::get_data_index(i);
+            let index = Ram::<16>::data_index(i);
             assert_eq!(ram.data[index], 0);
         }
 
         let ram = Ram::<32>::new();
 
         for i in 0..u16::MAX {
-            let index = Ram::<32>::get_data_index(i);
+            let index = Ram::<32>::data_index(i);
             assert_eq!(ram.data[index], 0);
         }
     }
