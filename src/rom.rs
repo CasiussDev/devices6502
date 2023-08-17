@@ -10,6 +10,10 @@ impl<const SIZE: usize> Rom<SIZE> {
     pub fn new() -> Self {
         Self::default()
     }
+
+    pub fn as_slice(&self) -> &[u8] {
+        self.internal.as_slice()
+    }
 }
 
 impl<const SIZE: usize> Device for Rom<SIZE> {

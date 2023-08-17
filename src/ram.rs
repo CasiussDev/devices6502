@@ -26,6 +26,10 @@ impl<const SIZE: usize> Ram<SIZE> {
     pub const fn size() -> u32 {
         SIZE as u32
     }
+
+    pub fn as_slice(&self) -> &[u8] {
+        self.data.as_slice()
+    }
 }
 
 impl<const SIZE: usize> Default for Ram<SIZE> {
