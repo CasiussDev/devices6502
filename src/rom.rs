@@ -1,7 +1,7 @@
 use super::device::Device;
 use super::ram::Ram;
 
-#[derive(Default)]
+#[derive(Default, Clone, Copy)]
 pub struct Rom<const SIZE: usize> {
     internal: Ram<SIZE>,
 }

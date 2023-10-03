@@ -1,6 +1,7 @@
 use super::device::Device;
 use super::size_const::*;
 
+#[derive(Copy, Clone)]
 pub struct Ram<const SIZE: usize> {
     data: [u8; SIZE],
 }

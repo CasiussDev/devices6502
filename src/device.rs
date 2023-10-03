@@ -40,6 +40,8 @@ pub trait Device {
 }
 
 pub mod size_const {
+    pub const SIZE_256K: usize = 256 * 1024;
+    pub const SIZE_128K: usize = 128 * 1024;
     pub const SIZE_64K: usize = 64 * 1024;
     pub const SIZE_32K: usize = 32 * 1024;
     pub const SIZE_16K: usize = 16 * 1024;
