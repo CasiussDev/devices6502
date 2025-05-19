@@ -154,13 +154,13 @@ impl<const SIZE: usize> Device for Ram<SIZE> {
     ///
     /// This is a static method that returns the same value as `size()`.
     fn addr_space_size() -> u32 {
-        Ram::<SIZE>::size() as u32
+        Ram::<SIZE>::size()
     }
 
     /// Returns the number of address bits needed to address this RAM.
     ///
-    /// This is a dynamic method that returns the same value as `bits_count()`.
-    fn addr_bits_count_dyn(&self) -> u8 {
+    /// This is a static method that returns the same value as `bits_count()`.
+    fn addr_bits_count() -> u8 {
         Ram::<SIZE>::bits_count()
     }
 
@@ -168,13 +168,13 @@ impl<const SIZE: usize> Device for Ram<SIZE> {
     ///
     /// This is a dynamic method that returns the same value as `size()`.
     fn addr_space_size_dyn(&self) -> u32 {
-        Ram::<SIZE>::size() as u32
+        Ram::<SIZE>::size()
     }
 
     /// Returns the number of address bits needed to address this RAM.
     ///
-    /// This is a static method that returns the same value as `bits_count()`.
-    fn addr_bits_count() -> u8 {
+    /// This is a dynamic method that returns the same value as `bits_count()`.
+    fn addr_bits_count_dyn(&self) -> u8 {
         Ram::<SIZE>::bits_count()
     }
 }
@@ -196,7 +196,7 @@ mod tests {
     fn createnewram_initdata_datacorrect() {
         let mut ram = Ram::<{ SIZE_64K }>::new();
 
-        let data: Vec<_> = (0usize..SIZE_64K as usize).map(|x| x as u8).collect();
+        let data: Vec<_> = (0usize..SIZE_64K).map(|x| x as u8).collect();
 
         ram.init_data(&data[..]);
 
