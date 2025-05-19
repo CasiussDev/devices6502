@@ -1,5 +1,20 @@
+//! Memory mirroring device.
+//!
+//! This module provides the [`Mirror`] struct, which allows a device to be repeated (mirrored) multiple
+//! times in the address space. This is useful for emulating hardware where a smaller device is mapped
+//! multiple times into a larger address space.
+
 use super::device::Device;
 
+/// A device that mirrors another device N times in the address space.
+///
+/// The `Mirror<T, N>` struct wraps a device of type `T` and exposes it as if it were repeated
+/// `N` times in the address space. All reads and writes are mapped to the underlying device,
+/// effectively creating a mirrored memory region.
+///
+/// # Type Parameters
+/// - `T`: The device type to be mirrored (must implement [`Device`] and [`Default`])
+/// - `N`: The number of times to mirror the device (must be a power of 2, at least 2)
 pub struct Mirror<T, const N: u32> {
     device: T,
 }
@@ -8,6 +23,10 @@ impl<T, const N: u32> Default for Mirror<T, N>
 where
     T: Device + Default,
 {
+    /// Creates a new mirrored device with the underlying device initialized to its default value.
+    ///
+    /// # Panics
+    /// Panics if `N` is less than 2, not a power of 2, or if the total address space exceeds 16 bits.
     fn default() -> Self {
         assert!(N >= 2, "Mirror should have at least N=2");
         assert!(
@@ -29,12 +48,23 @@ impl<T, const N: u32> Device for Mirror<T, N>
 where
     T: Device + Default,
 {
+    /// Creates a new mirrored device initialized with the provided data.
+    ///
+    /// # Arguments
+    /// * `data` - A slice containing the initial data for all mirrored regions.
     fn with_data(data: &[u8]) -> Self {
         let mut new_mirror = Self::new();
         new_mirror.init_data(data);
         new_mirror
     }
 
+    /// Initializes the mirrored device with the provided data.
+    ///
+    /// # Arguments
+    /// * `data` - A slice containing the data for all mirrored regions.
+    ///
+    /// # Panics
+    /// Panics if the data is not correctly mirrored or has the wrong length.
     fn init_data(&mut self, data: &[u8]) {
         assert_eq!(
             data.len(),
@@ -54,6 +84,10 @@ where
         self.device.init_data(first_instance_of_data);
     }
 
+    /// Copies the current contents of the mirrored device into the provided buffer.
+    ///
+    /// # Arguments
+    /// * `destination` - The buffer to copy the mirrored contents to.
     fn cache_current_read_data(&self, destination: &mut [u8]) {
         let inner_size = self.device.addr_space_size_dyn() as usize;
         for i in 0..(N as usize) {
@@ -64,30 +98,47 @@ where
         }
     }
 
+    /// Reads a byte from the mirrored address space.
+    ///
+    /// # Arguments
+    /// * `addr` - The address to read from.
+    ///
+    /// # Returns
+    /// The byte read from the underlying device.
     fn read(&self, addr: u16) -> u8 {
         self.device.read(addr)
     }
 
+    /// Writes a byte to the mirrored address space.
+    ///
+    /// # Arguments
+    /// * `data` - The byte to write.
+    /// * `addr` - The address to write to.
     fn write(&mut self, data: u8, addr: u16) {
         self.device.write(data, addr);
     }
 
+    /// Returns the total size of the mirrored address space in bytes.
     fn addr_space_size() -> u32 {
         T::addr_space_size() * N
     }
 
+    /// Returns the number of address bits needed to address the mirrored device.
     fn addr_bits_count() -> u8 {
         T::addr_bits_count() + (N.ilog2() as u8)
     }
 
+    /// Returns the total size of the mirrored address space in bytes (dynamic version).
     fn addr_space_size_dyn(&self) -> u32 {
         T::addr_space_size() * N
     }
 
+    /// Returns the number of address bits needed to address the mirrored device (dynamic version).
     fn addr_bits_count_dyn(&self) -> u8 {
         T::addr_bits_count() + (N.ilog2() as u8)
     }
 
+    /// Returns `true` if the underlying device is connected.
     fn is_connected(&self) -> bool {
         self.device.is_connected()
     }
@@ -97,6 +148,7 @@ impl<T, const N: u32> Mirror<T, N>
 where
     T: Device + Default,
 {
+    /// Creates a new mirrored device with the underlying device initialized to its default value.
     pub fn new() -> Self {
         Self::default()
     }
