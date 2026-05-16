@@ -182,6 +182,8 @@ impl<const SIZE: usize> Device for Ram<SIZE> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    extern crate alloc;
+    use alloc::vec::Vec;
 
     #[test]
     fn createnewram_allzeros() {

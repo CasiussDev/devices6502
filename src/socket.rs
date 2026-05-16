@@ -3,8 +3,11 @@
 //! This module provides the [`Socket`] struct, which allows a device to be dynamically inserted or removed
 //! at runtime. This is useful for emulating cartridge slots or other hot-swappable memory-mapped devices
 //! in 6502-based systems.
+//!
+//! This module requires the `alloc` feature to be enabled.
 
 use super::device::Device;
+use alloc::boxed::Box;
 
 /// A socket that can hold a device and allows hot-swapping at runtime.
 ///

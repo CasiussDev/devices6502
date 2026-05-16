@@ -158,6 +158,9 @@ where
 mod test {
     use super::*;
     use crate::Ram;
+    extern crate alloc;
+    use alloc::vec;
+    use alloc::vec::Vec;
 
     #[test]
     fn createmirror_writedifferentinstances_allinstancescorrect() {

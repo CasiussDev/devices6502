@@ -128,7 +128,7 @@ pub mod size_const {
     //!
     //! The `size_const` module provides convenient constants for common memory sizes,
     //! such as 1K, 2K, 4K, 8K, 16K, 32K, 64K, 128K, and 256K. These can be used as generic
-    //! parameters for device types like [`Ram`] and [`Rom`] to specify their size.
+    //! parameters for device types like `Ram` and `Rom` to specify their size.
     //!
     //! # Examples
     //! ```
@@ -145,5 +145,5 @@ pub mod size_const {
     pub const SIZE_8K: usize = 8 * 1024;
     pub const SIZE_4K: usize = 4 * 1024;
     pub const SIZE_2K: usize = 2 * 1024;
-    pub const SIZE_1K: usize = 1 * 1024;
+    pub const SIZE_1K: usize = 1024;
 }
