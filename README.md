@@ -2,11 +2,36 @@
 
 [![Crates.io](https://img.shields.io/crates/v/devices6502.svg)](https://crates.io/crates/devices6502)
 [![Documentation](https://docs.rs/devices6502/badge.svg)](https://docs.rs/devices6502)
-[![License](https://img.shields.io/crates/l/devices6502.svg)](https://github.com/yourusername/devices6502/blob/main/LICENSE)
+[![License](https://img.shields.io/crates/l/devices6502.svg)](https://github.com/CasiussDev/devices6502/blob/main/LICENSE-APACHE)
 
 A Rust library providing composable, memory-mapped device implementations for 6502-based systems. This crate enables developers to build flexible memory maps for 6502 emulators, simulators, and other retro computing projects.
 
-## Features
+**Features:**
+- Fully composable, type-safe memory device implementations
+- Generic RAM and ROM devices with power-of-2 sizing constraints
+- Device mirroring, hot-swappable sockets, and transparent composition
+- Zero-copy operations for efficient memory access
+- Comprehensive test coverage for all device types and edge cases
+- `no_std` compatible core
+
+**Quick facts:**
+- All devices implement the unified `Device` trait for consistent interfaces
+- Memory sizes are constrained to powers of 2 and capped at 64KB per device
+- Hot-swap sockets enable dynamic device insertion/removal at runtime
+- Address space composition (Adjacent) scales devices across full 16-bit address ranges
+
+## Contents
+- [Getting started](#getting-started)
+- [Device Types](#device-types)
+- [Building a 6502 Memory Map](#building-a-6502-memory-map)
+- [Performance Considerations](#performance-considerations)
+- [Testing](#testing)
+- [Development notes](#development-notes)
+
+
+## Getting started
+
+## Device Types
 
 - **RAM & ROM Devices**: Generic, configurable memory devices with power-of-2 sizing up to 64KB
 - **Memory Mirroring**: Repeat devices multiple times in the address space for efficient memory mapping
@@ -27,24 +52,6 @@ devices6502 = "0.1"
 
 ### Basic Usage
 
-```rust
-use devices6502::{Ram, Rom, Device, SIZE_16K, SIZE_8K};
-
-// Create a 16KB RAM device
-let mut ram = Ram::<SIZE_16K>::new();
-
-// Write and read data
-ram.write(0x42, 0x1000);
-assert_eq!(ram.read(0x1000), 0x42);
-
-// Create ROM with initial data
-let rom_data = vec![0xFF; SIZE_8K];
-let rom = Rom::<SIZE_8K>::with_data(&rom_data);
-assert_eq!(rom.read(0x0000), 0xFF);
-```
-
-## Device Types
-
 ### Ram<SIZE>
 
 Random Access Memory with read/write support.
@@ -60,7 +67,6 @@ assert_eq!(ram.read(0x0000), 0x42);
 **Constraints:**
 - Size must be a power of 2
 - Maximum size: 64KB (SIZE_64K)
-- Minimum size: 1 byte
 - Addresses wrap within device bounds
 
 ### Rom<SIZE>
@@ -86,16 +92,15 @@ assert_eq!(rom.read(0x0000), 0xFF);
 Repeat a device N times in the address space. Useful when a small device needs to appear multiple times in memory.
 
 ```rust
-use devices6502::{Mirror, Ram, Device, SIZE_256};
+use devices6502::{Mirror, Ram, Device, SIZE_1K};
 
-// Create a mirrored device: 256-byte RAM repeated 4 times
-// Total addressable space: 256 * 4 = 1024 bytes
-type MirroredRam = Mirror<Ram<SIZE_256>, 4>;
+// Create a mirrored device: 1KB RAM repeated 4 times (total 4KB)
+type MirroredRam = Mirror<Ram<SIZE_1K>, 4>;
 let mut mirrored = MirroredRam::new();
 
-// Writing to address 0 and 256 affects the same underlying RAM location
+// Writing to address 0 and 1024 affects the same underlying RAM location
 mirrored.write(0x42, 0x0000);
-assert_eq!(mirrored.read(0x0100), 0x42);  // Mirrored at offset 256
+assert_eq!(mirrored.read(0x0400), 0x42);  // Mirrored at offset 1024
 ```
 
 **Constraints:**
@@ -104,7 +109,7 @@ assert_eq!(mirrored.read(0x0100), 0x42);  // Mirrored at offset 256
 
 ### Socket<ADDR_BITS>
 
-A hot-swappable device socket for dynamic device insertion/removal.
+A hot-swappable device socket for dynamic device insertion/removal at runtime.
 
 ```rust
 use devices6502::{Socket, Ram, Device, SIZE_16K};
@@ -119,20 +124,18 @@ socket.connect_device(ram);
 socket.write(0x42, 0x0000);
 assert_eq!(socket.read(0x0000), 0x42);
 
-// Hot-swap: remove the current device
+// Hot-swap: remove and replace device
 let old_device = socket.disconnect_device();
-
-// Insert a different device
 let new_ram = Box::new(Ram::<SIZE_16K>::new());
 socket.connect_device(new_ram);
 ```
 
 ### Adjacent<T1, T2>
 
-Combine two devices side-by-side in the address space. The first device occupies lower addresses, the second device occupies higher addresses.
+Combine two devices side-by-side in the address space.
 
 ```rust
-use devices6502::{Adjacent, Ram, Rom, Device, SIZE_32K, SIZE_32K};
+use devices6502::{Adjacent, Ram, Rom, Device, SIZE_32K};
 
 type MemoryMap = Adjacent<Ram<SIZE_32K>, Rom<SIZE_32K>>;
 let mut memory = MemoryMap::new();
@@ -143,12 +146,11 @@ assert_eq!(memory.read(0x0000), 0x42);
 
 // Second 32KB is ROM (0x8000-0xFFFF) - writes are ignored
 memory.write(0x99, 0x8000);
-// ROM content isn't affected
 ```
 
 ### ReadWrite<READ, WRITE>
 
-Route read and write operations to different devices. Useful for emulating asymmetric memory behavior.
+Route read and write operations to different devices.
 
 ```rust
 use devices6502::{ReadWrite, Ram, Rom, Device, SIZE_4K};
@@ -157,7 +159,6 @@ let rom_data = vec![0xFF; SIZE_4K];
 let rom = Rom::<SIZE_4K>::with_data(&rom_data);
 let mut ram = Ram::<SIZE_4K>::new();
 
-// Create a device where reads come from ROM, writes go to RAM
 let mut device = ReadWrite::new(rom, ram);
 
 assert_eq!(device.read(0x0000), 0xFF);   // Reads from ROM
@@ -166,7 +167,7 @@ device.write(0x42, 0x0000);             // Writes to RAM
 
 ## Common Memory Sizes
 
-The crate provides convenient constants for common sizes:
+Convenient constants for standard sizes:
 
 ```rust
 use devices6502::*;
@@ -178,13 +179,11 @@ let _: Ram<SIZE_8K> = Ram::new();      // 8 KB
 let _: Ram<SIZE_16K> = Ram::new();     // 16 KB
 let _: Ram<SIZE_32K> = Ram::new();     // 32 KB
 let _: Ram<SIZE_64K> = Ram::new();     // 64 KB
-let _: Ram<SIZE_128K> = Ram::new();    // 128 KB
-let _: Ram<SIZE_256K> = Ram::new();    // 256 KB
 ```
 
 ## Device Trait
 
-All devices implement the `Device` trait, providing a uniform interface:
+All devices implement the `Device` trait:
 
 ```rust
 pub trait Device {
@@ -195,18 +194,15 @@ pub trait Device {
     fn write(&mut self, data: u8, addr: u16);
     fn addr_space_size() -> u32;
     fn addr_bits_count() -> u8;
-    fn addr_space_size_dyn(&self) -> u32;
-    fn addr_bits_count_dyn(&self) -> u8;
-    fn is_connected(&self) -> bool;
 }
 ```
 
 ## Building a 6502 Memory Map
 
-Here's an example of composing multiple devices into a complete 64KB memory map:
+Composing multiple devices into a complete 64KB memory map:
 
 ```rust
-use devices6502::{Adjacent, Ram, Rom, Mirror, Device, SIZE_32K, SIZE_8K, SIZE_256};
+use devices6502::{Adjacent, Ram, Rom, Mirror, Device, SIZE_32K, SIZE_8K};
 
 // Lower 32KB: RAM
 type LowerMemory = Ram<SIZE_32K>;
@@ -221,7 +217,6 @@ let mut memory = MemoryMap::new();
 
 // Initialize ROM
 let rom_data = vec![0xFF; SIZE_8K];
-// ... initialize ROM in memory map ...
 
 // Use the memory
 memory.write(0x42, 0x0000);  // Write to RAM
@@ -234,19 +229,19 @@ memory.write(0x99, 0x8000);  // Write to ROM (ignored)
 
 The crate will panic in the following scenarios:
 
-- **Invalid RAM sizes**: Creating RAM with size 0, not a power of 2, or > 64KB
+- **Invalid device sizes**: Creating RAM with size 0, not a power of 2, or > 64KB
 - **Invalid mirror parameters**: Creating Mirror with N < 2, N not power of 2, or total space > 64KB
 - **Socket mismatches**: Connecting a device with incompatible address bits
-- **Empty socket operations**: Reading/writing to/from an empty socket
+- **Empty socket operations**: Reading/writing from an empty socket
 
 These panics are intentional to catch configuration errors at development time.
 
 ## Performance Considerations
 
-- **Copy vs Reference**: RAM and ROM store data inline; Mirror wraps another device without copying
-- **Address Wrapping**: Automatic wrapping for devices smaller than 16 bits is built-in
-- **Generic Specialization**: Const generics enable compiler optimization and monomorphization
-- **Zero-Copy Reads**: Read operations don't allocate; use `cache_current_read_data()` for bulk dumps
+- **Inline storage**: RAM and ROM store data inline; no allocations
+- **Address wrapping**: Automatic wrapping for devices smaller than 16 bits
+- **Generic specialization**: Const generics enable compiler optimization and monomorphization
+- **Zero-copy reads**: Read operations don't allocate; use `cache_current_read_data()` for bulk operations
 
 ## Testing
 
@@ -257,25 +252,36 @@ cargo test
 ```
 
 Tests cover:
-- RAM initialization and wrapping
+- RAM initialization and address wrapping
 - ROM write rejection
-- Device mirroring
+- Device mirroring and composition
 - Socket hot-swapping
-- Memory composition patterns
+- Memory mapping patterns
+
+## Development notes
+
+- Module layout
+  - `device`: Device trait and core types
+  - `ram`, `rom`: Standard memory implementations
+  - `mirror`: Device repetition in address space
+  - `socket`: Hot-swappable device container
+  - `adjacent`: Side-by-side device composition
+  - `readwrite`: Asymmetric read/write routing
+  - `size_const`: Common memory size constants
+
+- Design philosophy
+  - Prefer compile-time guarantees (const generics) over runtime checks
+  - Use type-safe composition for flexible memory mapping
+  - Panic on configuration errors to catch bugs early
 
 ## License
 
-Licensed under the MIT License. See [LICENSE](LICENSE) file for details.
+Licensed under either of
 
-## Contributing
+- Apache License, Version 2.0 (LICENSE-APACHE or http://www.apache.org/licenses/LICENSE-2.0)
+- MIT license (LICENSE-MIT or http://opensource.org/licenses/MIT)
 
-Contributions are welcome! Please open an issue or pull request on GitHub.
+at your option.
 
----
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
 
-**Perfect for:**
-- 6502 CPU emulators and simulators
-- Retro computing projects
-- Hardware prototyping and testing
-- Memory mapping exercises
-- Educational emulator development

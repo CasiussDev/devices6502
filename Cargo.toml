@@ -2,15 +2,14 @@
 name = "devices6502"
 version = "0.1.0"
 edition = "2021"
-authors = ["Your Name <your.email@example.com>"]
-license = "MIT"
-description = "Memory-mapped device implementations for 6502-based systems"
-repository = "https://github.com/yourusername/devices6502"
+license = "MIT OR Apache-2.0"
+description = "Helper library for cpu6502 implementing memory devices"
+repository = "https://github.com/CasiussDev/devices6502/"
 documentation = "https://docs.rs/devices6502"
 readme = "README.md"
-keywords = ["6502", "emulator", "memory", "devices"]
-categories = ["emulators", "hardware-emulation"]
+keywords = ["cpu6502", "emulator", "cpu", "nes", "mos6502"]
+categories = ["emulators", "no-std"]
 
 [features]
-default = []
+default = ["alloc"]
 alloc = []
