@@ -52,6 +52,6 @@
 
 - Device sizes limited to powers of 2
 - Maximum addressable space per composition: 64KB (16-bit addressing)
-- Socket requires pre-allocated device type at compile time
+- Socket requires pre-allocated device type
 
 [0.1.0]: https://github.com/CasiussDev/devices6502/releases/tag/v0.1.0
